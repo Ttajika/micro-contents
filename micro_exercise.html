@@ -3933,18 +3933,31 @@ NumericProblem.register('elasticity-basic', {
       { label: '財2の均衡価格$p_2^*$', compute: s => s.p2 },
     ],
     explain(s) {
+      const B1 = s.b1 - s.c1, B2 = s.b2 - s.c2;   // 整理後の右辺
+      const tidy = s.x > 1
+        ? `定数項を右辺に移し，両辺を$${s.x}$で割って整理すると`
+        : `定数項を右辺に移して整理すると`;
       return `
-        <p>需給一致とは$D_1=S_1$かつ$D_2=S_2$が満たされることなので次の連立方程式を解けばよい</p>
+        <p>需給一致とは$D_1=S_1$かつ$D_2=S_2$が満たされることなので，次の連立方程式を解けばよい．</p>
         \\[
           \\left\\{
-          \\begin{array}
-          -${s.a11 * s.x} p_1 + ${s.a12 * s.x} p_2 + ${s.b1 * s.x} =  ${s.c1 * s.x}\\\\
-          -${s.a21 * s.x} p_1 + ${s.a22 * s.x} p_2 + ${s.b2 * s.x} =  ${s.c2 * s.x}
+          \\begin{array}{l}
+          -${s.a11 * s.x} p_1 + ${s.a12 * s.x} p_2 + ${s.b1 * s.x} = ${s.c1 * s.x}\\\\
+          ${s.a21 * s.x} p_1 - ${s.a22 * s.x} p_2 + ${s.b2 * s.x} = ${s.c2 * s.x}
           \\end{array}
-          
           \\right.
         \\]
-        
+        <p>${tidy}</p>
+        \\[
+          \\left\\{
+          \\begin{array}{l}
+          ${s.a11} p_1 - ${s.a12} p_2 = ${B1}\\\\
+          -${s.a21} p_1 + ${s.a22} p_2 = ${B2}
+          \\end{array}
+          \\right.
+        \\]
+        <p>(1) $p_2$を消すために，1本目を$${s.a22}$倍，2本目を$${s.a12}$倍して足す．$p_1$の係数は$${s.a11}\\times${s.a22}-${s.a21}\\times${s.a12} = 1$になるので，$p_1^* = ${s.a22}\\times${B1}+${s.a12}\\times${B2} = ${s.p1}$．</p>
+        <p>(2) 同じように$p_1$を消すために，1本目を$${s.a21}$倍，2本目を$${s.a11}$倍して足す．$p_2$の係数は$${s.a11}\\times${s.a22}-${s.a12}\\times${s.a21} = 1$になるので，$p_2^* = ${s.a21}\\times${B1}+${s.a11}\\times${B2} = ${s.p2}$．</p>
       `;
     }
   });
@@ -4850,8 +4863,8 @@ NumericProblem.register('elasticity-basic', {
     explain(s) {
       return `
         <p>市場が分断されているので，各市場で独立に$\\MR = \\MC$を解く．</p>
-        <p>市場1：$\MR_1 = ${s.a1} - 2 \\times ${s.b1} Q_1 = ${s.c} \\Rightarrow Q_1 = ${s.q1}$．よって$P_1 = ${s.a1} - ${s.b1} \\times ${s.q1} = ${s.p1}$．</p>
-        <p>市場2：$\MR_2 = ${s.a2} - 2 \\times ${s.b2} Q_2 = ${s.c} \\Rightarrow Q_2 = ${s.q2}$．よって$P_2 = ${s.a2} - ${s.b2} \\times ${s.q2} = ${s.p2}$．</p>
+        <p>市場1：$\\MR_1 = ${s.a1} - 2 \\times ${s.b1} Q_1 = ${s.c} \\Rightarrow Q_1 = ${s.q1}$．よって$P_1 = ${s.a1} - ${s.b1} \\times ${s.q1} = ${s.p1}$．</p>
+        <p>市場2：$\\MR_2 = ${s.a2} - 2 \\times ${s.b2} Q_2 = ${s.c} \\Rightarrow Q_2 = ${s.q2}$．よって$P_2 = ${s.a2} - ${s.b2} \\times ${s.q2} = ${s.p2}$．</p>
         <p>${s.p1 > s.p2 ? '市場1' : '市場2'}の方が価格が高い．需要が価格に鈍感な（弾力性が小さい）市場ほど高い価格をつけるのが第三級価格差別の要点である．</p>
       `;
     }
